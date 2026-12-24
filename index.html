@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack | فيت تراك — تتبع التمارين والسعرات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Brand SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23A3E635'/%3E%3Cstop offset='100%25' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B0E14'/%3E%3Cpath d='M48 16a22 22 0 1 0 4 24' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M36 14 20 35h11l-3 15 16-21H33z' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --card: #131820;
+      --card-2: #1A212C;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: rgba(148, 163, 184, 0.16);
+      --accent-1: #A3E635;
+      --accent-2: #22D3EE;
+      --grad: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --card-2: #F1F5F9;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 72px; }
+
+    /* Header */
+    header {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 14px 18px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: var(--card-2); border: 1px solid var(--border);
+      display: grid; place-items: center;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      background: var(--grad); color: #0B0E14; font-weight: 700;
+    }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select, textarea {
+      font-family: inherit; color: var(--text);
+    }
+    .btn {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 13px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .btn-primary {
+      background: var(--grad); color: #0B0E14; border: none;
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.22);
+    }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    /* Date & Streak Bar */
+    .top-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .big-num { font-size: 1.55rem; font-weight: 700; font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif; }
+
+    .progress {
+      width: 100%; height: 9px; border-radius: 999px;
+      background: var(--card-2); overflow: hidden; margin-top: 8px;
+    }
+    .progress > span { display: block; height: 100%; background: var(--grad); border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    }
+    .tab {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 16px; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+    }
+    .tab.active {
+      background: var(--grad); color: #0B0E14; border-color: transparent;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 0.84rem; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .item.done { opacity: 0.65; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--card-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent-1); }
+
+    .timer-display {
+      font-size: 2.2rem; font-weight: 700; text-align: center;
+      font-family: 'Space Grotesk', sans-serif; margin: 8px 0;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .links a {
+      color: var(--accent-2); text-decoration: none; font-size: 0.84rem; font-weight: 600;
+      margin-inline-end: 10px;
+    }
+    .links a:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+    .note {
+      font-size: 0.82rem; color: var(--muted); background: var(--card-2);
+      border-right: 3px solid var(--accent-2); padding: 10px 12px; border-radius: 10px; margin-top: 10px;
+    }
+    html[dir="ltr"] .note { border-right: none; border-left: 3px solid var(--accent-2); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#A3E635" />
+                <stop offset="100%" stop-color="#22D3EE" />
+              </linearGradient>
+            </defs>
+            <path d="M48 16a22 22 0 1 0 4 24" fill="none" stroke="url(#brandGrad)" stroke-width="5" stroke-linecap="round" />
+            <path d="M36 14 20 35h11l-3 15 16-21H33z" fill="url(#brandGrad)" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span data-i18n="appName">فيت تراك</span>
+            <span class="brand-badge">FitTrack</span>
+          </div>
+          <div class="brand-sub" data-i18n="tagline">تتبع ذكي للتمارين والسعرات والماكروز</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="langBtn" type="button">EN</button>
+        <button class="btn" id="themeBtn" type="button">☀️ / 🌙</button>
+        <button class="btn" id="exportBtn" type="button" data-i18n="export">تصدير</button>
+      </div>
+    </header>
+
+    <!-- Date & Quick Metrics -->
+    <section class="top-strip">
+      <div class="card">
+        <div class="row-between">
+          <button class="btn" id="prevDayBtn" type="button">◀</button>
+          <div style="text-align:center;">
+            <div id="dateLabel" style="font-weight:700;"></div>
+            <div class="muted" id="dayRelative"></div>
+          </div>
+          <button class="btn" id="nextDayBtn" type="button">▶</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="muted" data-i18n="calories">السعرات</span>
+          <span id="calSummary" style="font-weight:700;">0 / 2400</span>
+        </div>
+        <div class="progress"><span id="calBar" style="width:0%"></span></div>
+        <div class="muted" style="margin-top:6px;" id="calRemaining"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="muted" data-i18n="protein">البروتين</span>
+          <span id="proSummary" style="font-weight:700;">0 / 160g</span>
+        </div>
+        <div class="progress"><span id="proBar" style="width:0%"></span></div>
+        <div class="row-between" style="margin-top:8px;">
+          <span class="muted">🔥 <span data-i18n="streak">الالتزام</span>: <strong id="streakVal">0</strong></span>
+          <span class="muted">💧 <span id="waterVal">0</span>L</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dashboard" data-i18n="tabDash">لوحة التحكم</button>
+      <button class="tab" data-tab="nutrition" data-i18n="tabNut">التغذية والصور</button>
+      <button class="tab" data-tab="workouts" data-i18n="tabWork">التمارين والمكتبة</button>
+      <button class="tab" data-tab="goals" data-i18n="tabGoals">الأهداف والإعدادات</button>
+    </nav>
+
+    <!-- Dashboard -->
+    <section id="tab-dashboard" class="grid-2">
+      <div class="card">
+        <h3 data-i18n="waterTracker">تتبع شرب الماء</h3>
+        <p class="muted" data-i18n="waterHint">أضف أكواب الماء (250 مل) خلال اليوم.</p>
+        <div class="timer-display" id="waterBig">0.00 L</div>
+        <div class="row-between">
+          <button class="btn" id="waterMinus" type="button">- 250ml</button>
+          <button class="btn btn-primary" id="waterPlus" type="button">+ 250ml</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="restTimer">مؤقت الراحة بين المجموعات</h3>
+        <div class="timer-display" id="timerDisplay">01:00</div>
+        <div class="chips" style="justify-content:center; margin-bottom:10px;">
+          <span class="chip" data-sec="30">30s</span>
+          <span class="chip" data-sec="60">60s</span>
+          <span class="chip" data-sec="90">90s</span>
+          <span class="chip" data-sec="120">120s</span>
+        </div>
+        <div class="row-between">
+          <button class="btn btn-primary" id="timerToggle" type="button" data-i18n="start">ابدأ</button>
+          <button class="btn" id="timerReset" type="button" data-i18n="reset">إعادة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nutrition & Vision -->
+    <section id="tab-nutrition" class="grid-2 hidden">
+      <div class="card">
+        <h3 data-i18n="addMeal">إضافة وجبة</h3>
+        <div class="chips" id="quickMeals"></div>
+        <form id="mealForm" style="margin-top:10px;">
+          <div class="field">
+            <label data-i18n="mealName">اسم الوجبة</label>
+            <input id="mealName" required placeholder="مثال: صدر دجاج وأرز" />
+          </div>
+          <div class="grid-3">
+            <div class="field"><label data-i18n="calories">السعرات</label><input id="mealCal" type="number" min="0" required /></div>
+            <div class="field"><label data-i18n="protein">البروتين (g)</label><input id="mealPro" type="number" min="0" value="0" /></div>
+            <div class="field"><label data-i18n="carbs">الكارب (g)</label><input id="mealCarb" type="number" min="0" value="0" /></div>
+          </div>
+          <button class="btn btn-primary" type="submit" data-i18n="saveMeal">حفظ الوجبة</button>
+        </form>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <h4 data-i18n="photoAnalyze">تحليل صورة الوجبة (Gemini Vision)</h4>
+        <div class="field" style="margin-top:8px;">
+          <input id="mealPhoto" type="file" accept="image/*" capture="environment" />
+        </div>
+        <button class="btn" id="analyzePhotoBtn" type="button" data-i18n="analyzeBtn">تحليل الصورة وتقدير السعرات</button>
+        <div class="note" id="visionStatus" data-i18n="visionHint">أضف مفتاح Gemini API من تبويب الأهداف والإعدادات لتفعيل التحليل المباشر.</div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="dayMeals">وجبات اليوم</h3>
+        <div class="list" id="mealList"></div>
+      </div>
+    </section>
+
+    <!-- Workouts & Library -->
+    <section id="tab-workouts" class="grid-2 hidden">
+      <div class="card">
+        <h3 data-i18n="dayWorkouts">تمارين اليوم</h3>
+        <form id="workoutForm" style="margin-top:10px;">
+          <div class="field"><label data-i18n="exercise">التمرين</label><input id="exName" required placeholder="Bench Press" /></div>
+          <div class="grid-3">
+            <div class="field"><label data-i18n="sets">مجموعات</label><input id="exSets" type="number" min="1" value="4" /></div>
+            <div class="field"><label data-i18n="reps">عدات</label><input id="exReps" type="number" min="1" value="10" /></div>
+            <div class="field"><label data-i18n="weight">الوزن (kg)</label><input id="exWeight" type="number" min="0" value="60" /></div>
+          </div>
+          <button class="btn btn-primary" type="submit" data-i18n="addWorkout">إضافة التمرين</button>
+        </form>
+        <div class="list" id="workoutList"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="library">مكتبة التمارين والتكنيك</h3>
+        <div class="list" id="libraryList"></div>
+      </div>
+    </section>
+
+    <!-- Goals & Settings -->
+    <section id="tab-goals" class="grid-2 hidden">
+      <div class="card">
+        <h3 data-i18n="dailyTargets">الأهداف اليومية</h3>
+        <div class="field"><label data-i18n="calories">هدف السعرات</label><input id="goalCal" type="number" value="2400" /></div>
+        <div class="field"><label data-i18n="protein">هدف البروتين (g)</label><input id="goalPro" type="number" value="160" /></div>
+        <div class="field"><label data-i18n="waterGoal">هدف الماء (L)</label><input id="goalWater" type="number" step="0.25" value="3" /></div>
+        <button class="btn btn-primary" id="saveGoalsBtn" type="button" data-i18n="saveGoals">حفظ الأهداف</button>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="apiSettings">إعدادات الذكاء الاصطناعي</h3>
+        <div class="field">
+          <label>Gemini API Key (محلي في المتصفح)</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." />
+        </div>
+        <button class="btn" id="saveApiBtn" type="button" data-i18n="saveKey">حفظ المفتاح</button>
+        <div class="note" data-i18n="keySecurity">ملاحظة أمنية: يُخزن المفتاح محلياً في متصفحك فقط (localStorage). للنشر العام يُفضل استخدام دالة خادم مثل Netlify Functions.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      ar: {
+        appName: 'فيت تراك', tagline: 'تتبع ذكي للتمارين والسعرات والماكروز',
+        export: 'تصدير JSON', calories: 'السعرات', protein: 'البروتين', carbs: 'الكارب',
+        streak: 'الالتزام', tabDash: 'لوحة التحكم', tabNut: 'التغذية والصور',
+        tabWork: 'التمارين والمكتبة', tabGoals: 'الأهداف والإعدادات',
+        waterTracker: 'تتبع شرب الماء', waterHint: 'أضف أكواب الماء (250 مل) خلال اليوم.',
+        restTimer: 'مؤقت الراحة بين المجموعات', start: 'ابدأ', pause: 'إيقاف', reset: 'إعادة',
+        addMeal: 'إضافة وجبة', mealName: 'اسم الوجبة', saveMeal: 'حفظ الوجبة',
+        photoAnalyze: 'تحليل صورة الوجبة (Gemini Vision)', analyzeBtn: 'تحليل الصورة وتقدير السعرات',
+        visionHint: 'أضف مفتاح Gemini API من تبويب الأهداف والإعدادات لتفعيل التحليل المباشر.',
+        dayMeals: 'وجبات اليوم', dayWorkouts: 'تمارين اليوم', exercise: 'التمرين',
+        sets: 'مجموعات', reps: 'عدات', weight: 'الوزن (kg)', addWorkout: 'إضافة التمرين',
+        library: 'مكتبة التمارين والتكنيك', dailyTargets: 'الأهداف اليومية',
+        waterGoal: 'هدف الماء (L)', saveGoals: 'حفظ الأهداف', apiSettings: 'إعدادات الذكاء الاصطناعي',
+        saveKey: 'حفظ المفتاح',
+        keySecurity: 'ملاحظة أمنية: يُخزن المفتاح محلياً في متصفحك فقط (localStorage). للنشر العام يُفضل استخدام دالة خادم مثل Netlify Functions.',
+        today: 'اليوم', yesterday: 'أمس', tomorrow: 'غداً', remaining: 'المتبقي', over: 'زيادة'
+      },
+      en: {
+        appName: 'FitTrack', tagline: 'Smart workout, calorie & macro tracker',
+        export: 'Export JSON', calories: 'Calories', protein: 'Protein', carbs: 'Carbs',
+        streak: 'Streak', tabDash: 'Dashboard', tabNut: 'Nutrition & Photo',
+        tabWork: 'Workouts & Library', tabGoals: 'Goals & Settings',
+        waterTracker: 'Water Intake', waterHint: 'Track 250ml glasses throughout the day.',
+        restTimer: 'Rest Timer', start: 'Start', pause: 'Pause', reset: 'Reset',
+        addMeal: 'Add Meal', mealName: 'Meal name', saveMeal: 'Save Meal',
+        photoAnalyze: 'Meal Photo Analysis (Gemini Vision)', analyzeBtn: 'Analyze Photo & Estimate',
+        visionHint: 'Add a Gemini API key in Goals & Settings for live vision estimates.',
+        dayMeals: "Today's Meals", dayWorkouts: "Today's Workouts", exercise: 'Exercise',
+        sets: 'Sets', reps: 'Reps', weight: 'Weight (kg)', addWorkout: 'Add Exercise',
+        library: 'Exercise Library & Form', dailyTargets: 'Daily Targets',
+        waterGoal: 'Water Goal (L)', saveGoals: 'Save Goals', apiSettings: 'AI Settings',
+        saveKey: 'Save Key',
+        keySecurity: 'Security note: Stored locally in your browser (localStorage). For public apps, use a serverless function like Netlify Functions.',
+        today: 'Today', yesterday: 'Yesterday', tomorrow: 'Tomorrow', remaining: 'Remaining', over: 'Over'
+      }
+    };
+
+    const QUICK_MEALS = [
+      { name: 'بيض مسلوق (3)', cal: 210, pro: 18, carb: 1 },
+      { name: 'صدر دجاج 200g', cal: 330, pro: 62, carb: 0 },
+      { name: 'أرز مطبوخ 200g', cal: 260, pro: 5, carb: 56 },
+      { name: 'واي بروتين سكوب', cal: 120, pro: 24, carb: 3 }
+    ];
+
+    const LIBRARY = [
+      { name: 'Bench Press', muscle: 'Chest', tip: 'Retract shoulder blades, lower bar to mid-chest at ~45° elbow tuck.' },
+      { name: 'Lat Pulldown', muscle: 'Back', tip: 'Drive elbows down toward ribs without swinging torso.' },
+      { name: 'Romanian Deadlift', muscle: 'Hamstrings', tip: 'Push hips back with soft knees and neutral spine.' },
+      { name: 'Overhead Press', muscle: 'Shoulders', tip: 'Brace core and press slightly back over midline.' }
+    ];
+
+    const STORAGE_KEY = 'fittrack_state_v1';
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      lang: 'ar',
+      theme: 'dark',
+      selectedDate: todayISO(),
+      goals: { cal: 2400, pro: 160, water: 3 },
+      apiKey: '',
+      days: {}
+    };
+
+    function getDay(date) {
+      if (!state.days[date]) state.days[date] = { meals: [], workouts: [], waterL: 0 };
+      return state.days[date];
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(state.selectedDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      state.selectedDate = d.toISOString().slice(0, 10);
+      saveState();
+      render();
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      const d = new Date(todayISO() + 'T00:00:00');
+      for (let i = 0; i < 365; i++) {
+        const iso = d.toISOString().slice(0, 10);
+        const day = state.days[iso];
+        if (day && (day.meals.length || day.workouts.length || day.waterL > 0)) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else break;
+      }
+      return streak;
+    }
+
+    function applyLangTheme() {
+      const isAr = state.lang === 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('langBtn').textContent = isAr ? 'EN' : 'AR';
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+
+    function render() {
+      applyLangTheme();
+      const dict = I18N[state.lang];
+      const day = getDay(state.selectedDate);
+
+      document.getElementById('dateLabel').textContent = state.selectedDate;
+      const rel = state.selectedDate === todayISO() ? dict.today : '';
+      document.getElementById('dayRelative').textContent = rel;
+
+      const totalCal = day.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
+      const totalPro = day.meals.reduce((s, m) => s + Number(m.pro || 0), 0);
+      const calPct = Math.min(100, (totalCal / state.goals.cal) * 100);
+      const proPct = Math.min(100, (totalPro / state.goals.pro) * 100);
+
+      document.getElementById('calSummary').textContent = `${totalCal} / ${state.goals.cal}`;
+      document.getElementById('calBar').style.width = calPct + '%';
+      const diff = state.goals.cal - totalCal;
+      document.getElementById('calRemaining').textContent = diff >= 0 ? `${dict.remaining}: ${diff}` : `${dict.over}: ${Math.abs(diff)}`;
+
+      document.getElementById('proSummary').textContent = `${totalPro} / ${state.goals.pro}g`;
+      document.getElementById('proBar').style.width = proPct + '%';
+      document.getElementById('streakVal').textContent = computeStreak();
+      document.getElementById('waterVal').textContent = day.waterL.toFixed(2);
+      document.getElementById('waterBig').textContent = day.waterL.toFixed(2) + ' L';
+
+      // Quick meals
+      const qm = document.getElementById('quickMeals');
+      qm.innerHTML = '';
+      QUICK_MEALS.forEach(m => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = `+ ${m.name}`;
+        chip.onclick = () => { day.meals.push({ ...m, id: Date.now() + Math.random() }); saveState(); render(); };
+        qm.appendChild(chip);
+      });
+
+      // Meals list
+      const ml = document.getElementById('mealList');
+      ml.innerHTML = '';
+      day.meals.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `<div><strong>${m.name}</strong><div class="muted">${m.cal} kcal • P ${m.pro}g • C ${m.carb}g</div></div>`;
+        const del = document.createElement('button');
+        del.className = 'btn btn-danger';
+        del.textContent = '✕';
+        del.onclick = () => { day.meals = day.meals.filter(x => x.id !== m.id); saveState(); render(); };
+        div.appendChild(del);
+        ml.appendChild(div);
+      });
+
+      // Workouts list
+      const wl = document.getElementById('workoutList');
+      wl.innerHTML = '';
+      day.workouts.forEach(w => {
+        const div = document.createElement('div');
+        div.className = 'item' + (w.done ? ' done' : '');
+        div.innerHTML = `<div><strong>${w.name}</strong><div class="muted">${w.sets} × ${w.reps} @ ${w.weight}kg</div></div>`;
+        const actions = document.createElement('div');
+        const chk = document.createElement('button');
+        chk.className = 'btn';
+        chk.textContent = w.done ? '✓' : '○';
+        chk.onclick = () => { w.done = !w.done; saveState(); render(); };
+        const del = document.createElement('button');
+        del.className = 'btn btn-danger';
+        del.textContent = '✕';
+        del.onclick = () => { day.workouts = day.workouts.filter(x => x.id !== w.id); saveState(); render(); };
+        actions.append(chk, del);
+        div.appendChild(actions);
+        wl.appendChild(div);
+      });
+
+      // Library
+      const ll = document.getElementById('libraryList');
+      ll.innerHTML = '';
+      LIBRARY.forEach(ex => {
+        const q = encodeURIComponent(ex.name + ' proper form');
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div style="flex:1">
+            <strong>${ex.name}</strong> <span class="muted">(${ex.muscle})</span>
+            <div class="muted">${ex.tip}</div>
+            <div class="links" style="margin-top:4px;">
+              <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a>
+              <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google</a>
+            </div>
+          </div>`;
+        const add = document.createElement('button');
+        add.className = 'btn';
+        add.textContent = '+';
+        add.onclick = () => {
+          day.workouts.push({ id: Date.now() + Math.random(), name: ex.name, sets: 3, reps: 10, weight: 20, done: false });
+          saveState(); render();
+        };
+        div.appendChild(add);
+        ll.appendChild(div);
+      });
+
+      // Goals & API inputs
+      document.getElementById('goalCal').value = state.goals.cal;
+      document.getElementById('goalPro').value = state.goals.pro;
+      document.getElementById('goalWater').value = state.goals.water;
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+    }
+
+    // Events
+    document.getElementById('langBtn').onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); render(); };
+    document.getElementById('themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); };
+    document.getElementById('prevDayBtn').onclick = () => shiftDate(-1);
+    document.getElementById('nextDayBtn').onclick = () => shiftDate(1);
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.querySelectorAll('section[id^="tab-"]').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+      };
+    });
+
+    document.getElementById('waterPlus').onclick = () => { const d = getDay(state.selectedDate); d.waterL = +(d.waterL + 0.25).toFixed(2); saveState(); render(); };
+    document.getElementById('waterMinus').onclick = () => { const d = getDay(state.selectedDate); d.waterL = Math.max(0, +(d.waterL - 0.25).toFixed(2)); saveState(); render(); };
+
+    // Rest Timer
+    let remaining = 60, interval = null;
+    const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const updateTimer = () => document.getElementById('timerDisplay').textContent = fmt(remaining);
+    document.querySelectorAll('[data-sec]').forEach(c => c.onclick = () => { clearInterval(interval); interval = null; remaining = +c.dataset.sec; updateTimer(); });
+    document.getElementById('timerToggle').onclick = () => {
+      if (interval) { clearInterval(interval); interval = null; return; }
+      interval = setInterval(() => {
+        if (remaining > 0) { remaining--; updateTimer(); }
+        else { clearInterval(interval); interval = null; }
+      }, 1000);
+    };
+    document.getElementById('timerReset').onclick = () => { clearInterval(interval); interval = null; remaining = 60; updateTimer(); };
+
+    // Forms
+    document.getElementById('mealForm').onsubmit = e => {
+      e.preventDefault();
+      const d = getDay(state.selectedDate);
+      d.meals.push({
+        id: Date.now(),
+        name: document.getElementById('mealName').value.trim(),
+        cal: +document.getElementById('mealCal').value || 0,
+        pro: +document.getElementById('mealPro').value || 0,
+        carb: +document.getElementById('mealCarb').value || 0
+      });
+      e.target.reset();
+      saveState(); render();
+    };
+
+    document.getElementById('workoutForm').onsubmit = e => {
+      e.preventDefault();
+      const d = getDay(state.selectedDate);
+      d.workouts.push({
+        id: Date.now(),
+        name: document.getElementById('exName').value.trim(),
+        sets: +document.getElementById('exSets').value || 3,
+        reps: +document.getElementById('exReps').value || 10,
+        weight: +document.getElementById('exWeight').value || 0,
+        done: false
+      });
+      e.target.reset();
+      saveState(); render();
+    };
+
+    document.getElementById('saveGoalsBtn').onclick = () => {
+      state.goals = {
+        cal: +document.getElementById('goalCal').value || 2400,
+        pro: +document.getElementById('goalPro').value || 160,
+        water: +document.getElementById('goalWater').value || 3
+      };
+      saveState(); render();
+    };
+
+    document.getElementById('saveApiBtn').onclick = () => {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      saveState();
+      document.getElementById('visionStatus').textContent = state.apiKey ? 'Saved locally.' : 'Cleared.';
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'fittrack-backup.json';
+      a.click();
+    };
+
+    document.getElementById('analyzePhotoBtn').onclick = async () => {
+      const file = document.getElementById('mealPhoto').files[0];
+      const status = document.getElementById('visionStatus');
+      if (!file) { status.textContent = 'اختر صورة وجبة أولاً / Select a meal photo first.'; return; }
+      if (!state.apiKey) { status.textContent = 'أدخل مفتاح Gemini API أولاً من تبويب الأهداف والإعدادات.'; return; }
+      status.textContent = 'جاري التحليل...';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64 = reader.result.split(',')[1];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [
+                { text: 'Estimate meal macros as JSON only: {"name":"...","cal":0,"pro":0,"carb":0}' },
+                { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+              ]}]
+            })
+          });
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = txt.match(/\{[\s\S]*\}/);
+          if (!match) throw new Error('No JSON');
+          const parsed = JSON.parse(match[0]);
+          const d = getDay(state.selectedDate);
+          d.meals.push({ id: Date.now(), name: parsed.name || file.name, cal: +parsed.cal || 0, pro: +parsed.pro || 0, carb: +parsed.carb || 0 });
+          saveState(); render();
+          status.textContent = `تمت إضافة: ${parsed.name || file.name} (${parsed.cal || 0} kcal)`;
+        } catch (err) {
+          status.textContent = 'تعذر تحليل الصورة؛ تحقق من المفتاح أو الشبكة.';
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    render();
+  </script>
+</body>
+</html>
